@@ -1,0 +1,26 @@
+#for traffic monitoring 
+sudo tcpdump -i lo tcp port 8081 and 'tcp[13] & 2 != 0'
+netstat -an | findstr :8081
+
+
+
+# Disable SYN cookies (main protection against SYN flood)
+sudo sysctl -w net.ipv4.tcp_syncookies=0
+
+# Lower the maximum SYN backlog (makes the server more vulnerable)
+sudo sysctl -w net.ipv4.tcp_max_syn_backlog=80000
+
+# Lower the maximum number of connections in the listen queue
+sudo sysctl -w net.core.somaxconn=80000
+
+# (Optional) Disable TCP RST on SYN flood detection (not always enabled)
+sudo sysctl -w net.ipv4.tcp_abort_on_overflow=1
+
+
+for defence -
+sudo iptables -A INPUT -p tcp --dport 8081 --syn -s <RESTRICTED_IP> -j DROP
+
+
+to run server.c in windows-
+gcc server.c -o server -lws2_32
+
